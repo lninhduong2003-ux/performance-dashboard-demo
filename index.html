@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Performance Dashboard</title>
+<meta name="claude:search" content="Bảng điều khiển hiệu suất quảng cáo thương mại điện tử với hai trang: Digital × Ecom (ngân sách, chi tiêu, doanh thu, ROAS, vị trí hiển thị TikTok và Shopee, Top SKU) và Digital × Booking (video KOC/KOL, trạng thái chạy ads, ROI). Người xem lọc theo khoảng ngày, thương hiệu, tháng, tìm kiếm và lật trang bảng. Giao diện sáng, thẻ trắng bo tròn trên nền xanh nhạt, số liệu minh hoạ với tên thương hiệu và SKU ẩn danh.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: bảng điều khiển công việc, rõ ràng, số lớn, so sánh kỳ trước
+   IDEA: báo cáo hiệu suất quảng cáo hàng ngày của một agency
+   PICTURE: hàng KPI có sparkline + bảng vị trí hiển thị có thanh doanh thu
+   COLOUR/TYPE: theo design system gốc của dự án: nền xanh nhạt, thẻ trắng, xanh #2f6bff; Inter
+   LAYOUT: hero gradient chứa bộ lọc + KPI, bên dưới là các section bảng */
+:root{color-scheme:light;--bg:#f3f6fc;--card:#fff;--ink:#0f1b3d;--ink-2:#33405e;--muted:#6b7a99;--line:#e7edf7;--primary:#2f6bff;--primary-soft:#e8efff;--good:#15803d;--good-bg:#e3f7ea;--warn:#c2410c;--warn-bg:#fff1e0;--bad:#dc2626;--bad-bg:#fde8e8;--neutral-bg:#eef1f6;--shadow:0 1px 2px rgba(16,37,90,.04),0 8px 24px rgba(16,37,90,.05)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:14px/1.45 Inter,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased;font-feature-settings:'tnum' 1;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+.main{padding:22px 26px 40px;max-width:1680px;margin:0 auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.hero{border-radius:24px;padding:20px 22px;background:linear-gradient(135deg,#e6eeff 0%,#dbe7ff 45%,#d3ecff 100%);border:1px solid #dde7fb;position:relative;overflow:hidden}
+.hero::after{content:'';position:absolute;right:-120px;top:-120px;width:380px;height:380px;border-radius:50%;background:radial-gradient(circle,rgba(140,180,255,.35),transparent 70%);pointer-events:none}
+.hero>*{position:relative;z-index:1}
+.hero-top{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap}
+.title-wrap{display:flex;gap:14px;align-items:center}
+.title-icon{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#3d7bff,#6bb0ff);box-shadow:0 8px 18px rgba(47,107,255,.3);font-weight:700;font-size:17px;flex:none}
+h1{margin:0;font-size:28px;letter-spacing:-.02em;line-height:1.1}
+.sub{color:var(--muted);font-size:13px;margin-top:4px}
+.controls{display:flex;gap:10px;flex-wrap:wrap}
+.ctl{background:rgba(255,255,255,.85);border:1px solid #e1e9f8;border-radius:12px;padding:7px 12px;display:flex;flex-direction:column;justify-content:center;min-height:46px}
+.ctl label{font-size:10px;letter-spacing:.06em;color:var(--muted);font-weight:600;text-transform:uppercase}
+.ctl input,.ctl select{border:0;background:transparent;font-weight:600;font-size:14px;outline:none;padding:0;cursor:pointer}
+.ctl.inline{flex-direction:row;align-items:center;gap:8px}.ctl.inline label{font-size:13px;letter-spacing:0;text-transform:none;font-weight:500}
+.ctl:focus-within{border-color:var(--primary)}
+.btn{border:0;border-radius:12px;padding:0 18px;min-height:46px;display:inline-flex;align-items:center;gap:8px;font-weight:600;cursor:pointer;background:linear-gradient(135deg,#2f6bff,#4f8bff);color:#fff;box-shadow:0 8px 18px rgba(47,107,255,.28)}
+.tabrow{display:flex;gap:12px;flex-wrap:wrap;margin:14px 0}
+.tabs{display:inline-flex;gap:4px;background:rgba(255,255,255,.55);border:1px solid #e1e9f8;padding:4px;border-radius:14px;flex-wrap:wrap}
+.tabs button{border:0;background:transparent;padding:9px 18px;border-radius:10px;font-weight:600;color:var(--ink-2);cursor:pointer;min-height:40px}
+.tabs .on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(16,37,90,.08)}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.grid4+.grid4{margin-top:14px}
+.kpi{background:rgba(255,255,255,.94);border-radius:20px;padding:15px 18px;box-shadow:var(--shadow);display:flex;flex-direction:column}
+.kpi-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.kpi-ico{width:34px;height:34px;border-radius:11px;display:grid;place-items:center}
+.kpi-label{color:var(--ink-2);font-weight:500;display:flex;align-items:center;gap:8px}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.kpi-val{font-size:clamp(26px,2.4vw,32px);font-weight:800;letter-spacing:-.03em;line-height:1.1;margin:4px 0 6px;white-space:nowrap}
+.kpi-val small{font-size:15px;font-weight:600;color:#9aa6bf;margin-left:3px;letter-spacing:0}
+.kpi-foot{color:var(--muted);font-size:13px}.kpi-foot b{color:var(--ink)}
+.kpi-row{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+.ring-wrap{display:flex;gap:16px;align-items:center}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;font-weight:600;font-size:12.5px;white-space:nowrap;border:0}
+.b-good{color:var(--good);background:var(--good-bg)}.b-warn{color:var(--warn);background:var(--warn-bg)}.b-bad{color:var(--bad);background:var(--bad-bg)}.b-neutral{color:var(--muted);background:var(--neutral-bg)}.b-blue{color:var(--primary);background:var(--primary-soft)}
+.badge .dot{width:6px;height:6px;background:currentColor}
+.progress2{height:9px;border-radius:99px;background:#edf1f8;display:flex;overflow:hidden;margin:10px 0 8px}.progress2 i{display:block;height:100%}
+.note{margin-top:14px;font-size:12.5px;color:var(--muted)}
+@media(max-width:1200px){.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.grid4{grid-template-columns:minmax(0,1fr)}.main{padding:12px}h1{font-size:23px}}
+</style>
+<main class="main">
+<section class="hero">
+  <div class="hero-top">
+    <div class="title-wrap">
+      <div class="title-icon" id="logo">FA</div>
+      <div>
+        <h1 id="title">Performance Dashboard</h1>
+        <div class="sub" id="subtitle">Digital Ads · TR = triệu · K = nghìn</div>
+      </div>
+    </div>
+    <div class="controls" id="controls-ecom">
+      <div class="ctl"><label for="from">Từ ngày</label><input type="date" id="from" min="2026-08-01" max="2026-12-08" value="2026-12-01"></div>
+      <div class="ctl"><label for="to">Đến ngày</label><input type="date" id="to" min="2026-08-01" max="2026-12-08" value="2026-12-08"></div>
+      <div class="ctl"><label for="brand">Brand</label><select id="brand"><option value="all">Tất cả</option><option>Brand X</option><option>Brand Y</option><option>Brand Z</option></select></div>
+    </div>
+    <div class="controls" id="controls-book" hidden>
+      <div class="ctl inline"><label for="bbrand">Brand</label><select id="bbrand"><option value="all">Tất cả</option><option>Brand X</option><option>Brand Y</option><option>Brand Z</option></select></div>
+      <div class="ctl inline"><label for="bmonth">Tháng</label><select id="bmonth"><option value="all">Tất cả</option><option value="8">08/2026</option><option value="9">09/2026</option><option value="10">10/2026</option><option value="11">11/2026</option><option value="12">12/2026</option></select></div>
+      <button class="btn" id="copycsv" type="button">Sao chép CSV</button>
+    </div>
+  </div>
+  <div class="tabrow">
+    <div class="tabs" id="pagetabs"><button data-p="ecom" class="on">Digital × Ecom</button><button data-p="booking">Digital × Booking</button></div>
+    <div class="tabs" id="booktabs" hidden><button data-t="booking" class="on">Video booking</button><button data-t="aff">Video affiliate</button><button data-t="koc">Theo KOC</button></div>
+  </div>
+  <div id="kpis"></div>
+  <div class="note">Dữ liệu minh hoạ · tên thương hiệu, SKU và creator đã được ẩn danh.</div>
+</section>
+
+<style>
+.section{background:var(--card);border-radius:22px;margin-top:16px;box-shadow:var(--shadow);border:1px solid var(--line);overflow:hidden}
+.section-head{display:flex;justify-content:space-between;align-items:center;padding:12px 20px;background:linear-gradient(180deg,#f4f8ff,#f9fbff);border-bottom:1px solid var(--line);gap:12px;flex-wrap:wrap}
+.section-head h2{margin:0;font-size:19px;display:flex;align-items:center;gap:12px;letter-spacing:-.01em}
+.sec-ico{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#3d7bff,#6bb0ff);flex:none}
+.pill{background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 12px;font-size:13px;color:var(--ink-2);font-weight:500}
+.section-body{padding:14px 20px 16px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:separate;border-spacing:0}
+thead th{background:#f2f6fd;color:var(--muted);font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:10px 14px;text-align:right;white-space:nowrap}
+thead th:first-child{border-radius:12px 0 0 12px;text-align:left}thead th:last-child{border-radius:0 12px 12px 0}
+th.l,td.l{text-align:left}th.c,td.c{text-align:center}
+tbody td{padding:10px 14px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+tbody tr:last-child td{border-bottom:0}
+tr.sub td{padding-top:6px;padding-bottom:6px;color:var(--ink-2);font-size:13.5px;border-bottom:1px dashed var(--line)}
+tr.sub td:first-child{padding-left:30px}tr.sub td:first-child::before{content:'—';color:#b8c2d6;margin-right:8px}
+tr.total td{background:#eaf1ff;color:var(--primary);font-weight:700;border-bottom:0}
+tr.total td:first-child{border-radius:12px 0 0 12px}tr.total td:last-child{border-radius:0 12px 12px 0}
+.strong{font-weight:600}.neg{color:var(--bad);font-weight:600}
+.ch-name{display:flex;align-items:center;gap:10px;font-weight:600}
+.ch-ico{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;color:#fff;font-size:12px;font-weight:800;flex:none}
+.ch-tt{background:#111}.ch-sp{background:#ee4d2d}.ch-gl{background:#f97316}
+.bar{height:7px;background:#edf1f8;border-radius:99px;overflow:hidden;display:inline-block;vertical-align:middle}
+.bar>i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#5aa9ff,#2f6bff)}
+.barcell{display:inline-flex;align-items:center;gap:10px;justify-content:flex-end}
+.roas{display:inline-block;padding:4px 9px;border-radius:8px;font-weight:700;font-size:13.5px;background:var(--neutral-bg);color:var(--ink-2)}
+.roas.good{background:var(--good-bg);color:var(--good)}.roas.bad{background:var(--bad-bg);color:var(--bad)}
+.legend{display:flex;gap:18px;color:var(--muted);font-size:12.5px;margin-top:12px;flex-wrap:wrap}.legend span{display:inline-flex;align-items:center;gap:6px}.legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.seg{display:flex;gap:6px;flex-wrap:wrap;background:#eef3fc;padding:4px;border-radius:12px}
+.seg button{border:0;background:transparent;padding:6px 12px 6px 8px;border-radius:9px;cursor:pointer;display:flex;align-items:center;gap:8px;font-weight:600;color:var(--ink-2);min-height:36px}
+.seg button .ch-ico{width:22px;height:22px;font-size:11px;border-radius:6px}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(16,37,90,.1)}
+.seg-sub{font-weight:500;color:var(--muted);font-size:12px}
+.rank{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-size:12px;font-weight:700;color:#5b6b8c;background:#eef2f9;flex:none}
+.rank.r1,.rank.r2,.rank.r3{color:#2f5bd8;background:#e3ebff}
+.sku{display:flex;gap:12px;align-items:center;text-align:left}.sku .s{font-size:12px;color:var(--muted)}
+.pager{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:14px;flex-wrap:wrap}
+.pager-info{color:var(--muted);font-size:13px}.pager-btns{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.pager-btns button{min-width:36px;height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:#fff;cursor:pointer;font-weight:600;color:var(--ink-2)}
+.pager-btns button.on{background:var(--primary);border-color:var(--primary);color:#fff}.pager-btns button:disabled{opacity:.45;cursor:default}
+.toolbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:16px 20px 4px}
+.search{flex:1 1 260px;max-width:440px;display:flex;align-items:center;gap:8px;border:1px solid #dfe6f3;border-radius:12px;padding:0 14px;min-height:46px;background:#fff}
+.search input{border:0;outline:none;flex:1;background:transparent;font-size:16px}
+.chips{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}.chips button{cursor:pointer;min-height:32px}
+.avatar{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:12.5px;flex:none}
+.koc{display:flex;align-items:center;gap:12px;font-weight:600;font-size:15px;text-align:left}.koc .meta{font-size:12px;color:var(--muted);font-weight:500}
+.vid{color:var(--primary);font-weight:600}
+.month-tag{background:#eef3fd;color:#4b5d84;border-radius:8px;padding:4px 10px;font-weight:600;font-size:13px}
+.foot-note{padding:14px 20px 18px;color:var(--muted);font-size:13px;border-top:1px solid var(--line)}.foot-note b{color:var(--ink)}
+.empty{padding:30px;text-align:center;color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0f1b3d;color:#fff;padding:10px 16px;border-radius:10px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none}.toast.show{opacity:1}
+</style>
+<div id="view"></div>
+<div class="toast" id="toast" role="status"></div>
+</main>
+
+<script>
+{
+// ===================== Dữ liệu minh hoạ (seed cố định) =====================
+let seed = 20261209;
+const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
+const START = '2026-08-01', END = '2026-12-08', TODAY = '2026-12-09';
+const addD = (iso, n) => { const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const nDays = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5) + 1;
+const dim = (y, m) => new Date(Date.UTC(y, m, 0)).getUTCDate();
+const shiftM = (iso, n) => { const [y, m, d] = iso.split('-').map(Number); const t = new Date(Date.UTC(y, m - 1 + n, 1)); t.setUTCDate(Math.min(d, dim(t.getUTCFullYear(), t.getUTCMonth() + 1))); return t.toISOString().slice(0, 10); };
+
+const BRANDS = { 'Brand X': { s: 1, global: false, live: true }, 'Brand Y': { s: .45, global: true, live: true }, 'Brand Z': { s: .25, global: false, live: false } };
+// kênh, vị trí, chi/ngày, ROAS, CTR, CR
+const PLAN = [
+  ['TikTok Ads', 'Video', 3.2e6, 5.7, .014, .033], ['TikTok Ads', 'Livestream', 1.4e6, 6.9, .018, .036], ['TikTok Ads', 'Product Card', .8e6, 4.8, .008, .024],
+  ['Shopee Ads', 'Product', 1.7e6, 7.0, .015, .035], ['Shopee Ads', 'Shop', .6e6, 5.5, .012, .029], ['Shopee Ads', 'CPAS', 1e6, 6.2, 0, 0],
+  ['Shopee Ads', 'AFF', .7e6, 7.5, .017, .039], ['Shopee Ads', 'Banner', .27e6, 3.0, 0, 0],
+  ['Shopee Global', 'Product', 1.1e6, 6.0, .013, .03], ['Shopee Global', 'CPAS', .4e6, 5.1, 0, 0],
+];
+const SALE = d => { const [, m, dd] = d.split('-').map(Number); return m === dd ? 2.6 : dd === 25 ? 1.5 : 1; };
+const recs = [];
+const total = nDays(START, END);
+for (const [brand, b] of Object.entries(BRANDS)) for (let i = 0; i < total; i++) {
+  const date = addD(START, i), trend = .8 + .35 * i / total, wk = [1.12, .95, .93, .96, 1, 1.08, 1.15][new Date(date).getUTCDay()];
+  for (const [channel, pl, c, roas, ctr, cr] of PLAN) {
+    if (channel === 'Shopee Global' && !b.global) continue;
+    if (pl === 'Livestream' && !b.live) continue;
+    const boost = SALE(date);
+    const cost = c * b.s * trend * wk * boost * (.75 + rnd() * .5);
+    const revenue = cost * roas * (boost > 1 ? 1.25 : 1) * (.72 + rnd() * .56);
+    const impr = ctr ? cost / 23 : 0, click = impr * ctr;
+    const order = ctr ? click * cr * (.85 + rnd() * .3) : revenue / 290000;
+    const r = { date, brand, channel, placement: pl, cost, revenue, impr, click, order };
+    recs.push(r);
+    if (pl === 'Video') { const k = .42 + rnd() * .1; recs.push({ ...r, sub: 'Vid Inhouse', cost: cost * k, revenue: revenue * k * .88, impr: impr * k, click: click * k, order: order * k * .88 }); }
+  }
+}
+const SKUS = {
+  'Brand X': [['SKU A', 'TikTok', .26, 1.25], ['SKU B', 'Shopee', .2, 1.1], ['SKU C', 'TikTok', .16, .95], ['SKU D', 'Shopee', .14, .9], ['SKU E', 'TikTok', .12, .85], ['SKU F', 'Shopee', .12, .75]],
+  'Brand Y': [['SKU G', 'Shopee', .32, 1.15], ['SKU H', 'TikTok', .28, 1], ['SKU I', 'Shopee Global', .22, .95], ['SKU J', 'Shopee', .18, .8]],
+  'Brand Z': [['SKU K', 'Shopee', .45, 1.1], ['SKU L', 'TikTok', .35, .95], ['SKU M', 'Shopee', .2, .8]],
+};
+// Tài khoản quảng cáo + kế hoạch ngân sách (chưa VAT)
+const ACCOUNTS = [
+  { brand: 'Brand X', ch: 'TikTok Ads', plat: 'TikTok', pay: 'threshold', limit: 22e6, debt: 13.6e6, bal: 0, cap: 1.12 },
+  { brand: 'Brand X', ch: 'Shopee Ads', plat: 'Shopee', pay: 'prepaid', bal: 7.6e6, cap: 1.1 },
+  { brand: 'Brand Y', ch: 'TikTok Ads', plat: 'TikTok', pay: 'threshold', limit: 20e6, debt: 5.4e6, bal: 2e6, cap: 1.15 },
+  { brand: 'Brand Y', ch: 'Shopee Ads', plat: 'Shopee', pay: 'prepaid', bal: 9.1e6, cap: 1.2 },
+  { brand: 'Brand Z', ch: 'TikTok Ads', plat: 'TikTok', pay: 'threshold', limit: 10e6, debt: 8.6e6, bal: 0, cap: 1.1 },
+  { brand: 'Brand Z', ch: 'Shopee Ads', plat: 'Shopee', pay: 'prepaid', bal: 0, cap: 1.15 },
+];
+const VAT = { TikTok: .1, Shopee: .08 };
+const platOf = ch => ch.startsWith('TikTok') ? 'TikTok' : 'Shopee';
+
+// Booking: video KOL/KOC theo tháng
+const TIERS = [['KOL 0-2M', .3e6, 1.7e6, .5], ['KOL 2M-20M', 2e6, 14e6, .38], ['KOL>20M', 18e6, 48e6, .12]];
+const videos = []; let koc = 1;
+for (const [brand, n] of [['Brand X', 44], ['Brand Y', 28], ['Brand Z', 18]]) for (let i = 0; i < n; i++) {
+  const p = rnd(); const t = p < TIERS[0][3] ? TIERS[0] : p < TIERS[0][3] + TIERS[1][3] ? TIERS[1] : TIERS[2];
+  const fee = Math.round((t[1] + rnd() * (t[2] - t[1])) / 1e4) * 1e4;
+  const bigK = t[0] === 'KOL>20M', q = rnd(); const ads = q < (bigK ? .08 : .14) ? 0 : q < (bigK ? .18 : .42) ? Math.round(rnd() * 95e3) : Math.round(1e5 + rnd() * 6e6 * (bigK ? 4 : t[0] === 'KOL 0-2M' ? .25 : 1));
+  const roas = ads >= 1e5 ? 1.5 + rnd() * 7.5 : ads > 0 ? rnd() * 3 : 0;
+  const name = 'KOC ' + String(koc++).padStart(2, '0');
+  videos.push({ brand, month: 8 + Math.floor(rnd() * 5), name, type: t[0], fee, ads, rev: Math.round(ads * roas), orders: Math.round(ads * roas / 290000), id: '76' + String(Math.floor(rnd() * 1e9)).padStart(9, '0') + String(Math.floor(rnd() * 1e8)).padStart(8, '0') });
+}
+const affs = []; let aff = 1;
+for (const [brand, n] of [['Brand X', 120], ['Brand Y', 70], ['Brand Z', 40]]) for (let i = 0; i < n; i++) {
+  const acc = 'Affiliate ' + String(1 + Math.floor(rnd() * (n * .55)) + (brand === 'Brand X' ? 0 : brand === 'Brand Y' ? 100 : 200)).padStart(3, '0');
+  const cost = Math.round(5e4 + rnd() * rnd() * 5e6), rev = Math.round(cost * (.5 + rnd() * 9));
+  affs.push({ brand, month: 8 + Math.floor(rnd() * 5), account: acc, id: '77' + String(Math.floor(rnd() * 1e9)).padStart(9, '0') + String(aff++).padStart(8, '0'), cost, rev, orders: Math.round(rev / 290000), booked: false, fee: 0 });
+}
+for (const v of videos) if (v.ads > 0) affs.push({ brand: v.brand, month: v.month, account: v.name, id: v.id, cost: v.ads, rev: v.rev, orders: v.orders, booked: true, fee: v.fee });
+
+// ===================== Định dạng =====================
+const nf = d => new Intl.NumberFormat('vi-VN', { maximumFractionDigits: d });
+const fmt = v => { if (v == null || !isFinite(v)) return '–'; const a = Math.abs(v), s = v < 0 ? '-' : ''; if (a >= 1e6) return s + nf(a >= 1e8 ? 0 : 1).format(a / 1e6) + 'TR'; if (a >= 1e3) return s + nf(a >= 1e5 ? 0 : 1).format(a / 1e3) + 'K'; return s + nf(0).format(a); };
+const parts = v => { const m = /^(-?[\d.,]+)(\D*)$/.exec(fmt(v)); return m ? [m[1], m[2]] : [fmt(v), '']; };
+const dec = (v, d = 2) => new Intl.NumberFormat('vi-VN', { minimumFractionDigits: d, maximumFractionDigits: d }).format(v || 0);
+const fx = v => (v ? dec(v, 1) : '0') + 'x';
+const pct = (v, d = 2) => nf(d).format((v || 0) * 100) + '%';
+const dmy = iso => iso.split('-').reverse().join('/');
+const div = (a, b) => b ? a / b : 0;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const M = () => ({ cost: 0, revenue: 0, impr: 0, click: 0, order: 0 });
+const add = (a, b) => { for (const k in a) a[k] += b[k] || 0; return a; };
+const big = (v, unit) => { const [n, u] = parts(v); return `<div class="kpi-val">${n}<small>${unit ?? u}</small></div>`; };
+const bar = (v, max, w = 92, tone = '') => `<span class="bar" style="width:${w}px"><i style="width:${Math.max(0, Math.min(100, max ? v / max * 100 : 0))}%;${tone}"></i></span>`;
+const roasTag = v => `<span class="roas ${v >= 6.8 ? 'good' : v > 0 && v < 5.5 ? 'bad' : ''}">${fx(v)}</span>`;
+const chIco = n => { const s = n.toLowerCase(); const [c, t] = s.includes('global') ? ['ch-gl', 'G'] : s.includes('tiktok') ? ['ch-tt', 'T'] : ['ch-sp', 'S']; return `<span class="ch-ico ${c}">${t}</span>`; };
+const delta = (v, unit = '%') => v == null || !isFinite(v) ? '<span class="badge b-neutral">–</span>' : `<span class="badge ${v >= 0 ? 'b-good' : 'b-bad'}">${v >= 0 ? '▲' : '▼'} ${dec(Math.abs(v) * 100, 1)}${unit === '%' ? '%' : ' điểm'}</span>`;
+const ICON = { receipt: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6', trend: 'M3 17l6-6 4 4 8-8M15 7h6v6', target: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8', percent: 'M19 5L5 19M7 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4M17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4', wallet: 'M3 7h18v12H3zM3 7l2-3h14l2 3M16 13h2', grid: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z', star: 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z', video: 'M3 7h12v10H3zM15 10l6-3v10l-6-3', check: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M8 12l3 3 5-6', alert: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M12 8v5M12 16h.01', list: 'M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01', search: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14M21 21l-4.3-4.3' };
+const ico = (n, s = 19) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICON[n]}"/></svg>`;
+const spark = (data, color, w = 130, h = 44) => {
+  if (data.length < 2) return '';
+  const mx = Math.max(...data), mn = Math.min(...data), r = mx - mn || 1;
+  const xy = data.map((v, i) => [i / (data.length - 1) * (w - 6) + 3, h - 4 - (v - mn) / r * (h - 10)]);
+  const d = xy.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' '), l = xy[xy.length - 1], id = 'g' + color.slice(1);
+  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="flex:none" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${color}" stop-opacity=".22"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient></defs><path d="${d} L${l[0]},${h} L3,${h} Z" fill="url(#${id})"/><path d="${d}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round"/><circle cx="${l[0]}" cy="${l[1]}" r="3" fill="${color}"/></svg>`;
+};
+const ring = p => { p = Math.max(0, Math.min(1, p || 0)); const r = 34, c = 2 * Math.PI * r; return `<svg width="82" height="82" style="flex:none" aria-hidden="true"><defs><linearGradient id="rg" x1="0" x2="1"><stop offset="0" stop-color="#2f6bff"/><stop offset="1" stop-color="#6bc4ff"/></linearGradient></defs><circle cx="41" cy="41" r="${r}" stroke="#e8eefa" stroke-width="8" fill="none"/><circle cx="41" cy="41" r="${r}" stroke="url(#rg)" stroke-width="8" fill="none" stroke-linecap="round" stroke-dasharray="${c * p} ${c}" transform="rotate(-90 41 41)"/><text x="50%" y="47%" text-anchor="middle" font-weight="800" font-size="17" fill="#0f1b3d">${Math.round(p * 100)}%</text><text x="50%" y="66%" text-anchor="middle" font-size="9.5" fill="#6b7a99">kế hoạch</text></svg>`; };
+const pager = (key, total, size) => {
+  const pages = Math.max(1, Math.ceil(total / size)), p = Math.min(state.page[key] || 1, pages);
+  state.page[key] = p;
+  if (total <= size) return '';
+  let nums = [];
+  for (let i = 1; i <= pages; i++) if (i === 1 || i === pages || Math.abs(i - p) <= 1) nums.push(i); else if (nums[nums.length - 1] !== '…') nums.push('…');
+  return `<div class="pager"><span class="pager-info">${(p - 1) * size + 1}–${Math.min(total, p * size)} / ${total}</span><div class="pager-btns">
+    <button data-pg="${key}" data-to="${p - 1}" ${p <= 1 ? 'disabled' : ''}>‹ Trước</button>${nums.map(n => n === '…' ? '<span>…</span>' : `<button data-pg="${key}" data-to="${n}" class="${n === p ? 'on' : ''}">${n}</button>`).join('')}
+    <button data-pg="${key}" data-to="${p + 1}" ${p >= pages ? 'disabled' : ''}>Sau ›</button></div></div>`;
+};
+const slice = (key, rows, size) => { const p = state.page[key] || 1; return rows.slice((p - 1) * size, p * size); };
+
+// ===================== Trạng thái =====================
+const state = { page: {}, p: 'ecom', ch: null, bt: 'booking', q: '', st: 'all' };
+const $ = id => document.getElementById(id);
+
+// ===================== Digital × Ecom =====================
+function ecom() {
+  let from = $('from').value || '2026-12-01', to = $('to').value || END;
+  if (to < from) [from, to] = [to, from];
+  const brand = $('brand').value, brands = brand === 'all' ? Object.keys(BRANDS) : [brand];
+  const pf = shiftM(from, -1), pt = shiftM(to, -1);
+  const mine = recs.filter(r => brands.includes(r.brand));
+  const main = mine.filter(r => !r.sub);
+  const sum = (a, b, fn = () => true) => main.filter(r => r.date >= a && r.date <= b && fn(r)).reduce(add, M());
+  const cur = sum(from, to), prev = sum(pf, pt), curT = sum(from, to, r => r.click > 0), prevT = sum(pf, pt, r => r.click > 0);
+  const days = Array.from({ length: Math.min(nDays(from, to), 62) }, (_, i) => addD(from, i));
+  const byDay = d => sum(d, d), byDayT = d => sum(d, d, r => r.click > 0);
+  const series = days.map(d => [byDay(d), byDayT(d)]);
+  const ch = (c, p) => p ? (c - p) / Math.abs(p) : null;
+
+  // Ngân sách
+  const months = []; { let [y, m] = from.slice(0, 7).split('-').map(Number); for (;;) { const k = `${y}-${String(m).padStart(2, '0')}`; months.push(k); if (k >= to.slice(0, 7)) break; if (++m > 12) { m = 1; y++; } } }
+  const rows = ACCOUNTS.filter(a => brands.includes(a.brand)).map(a => {
+    const vat = VAT[a.plat];
+    const monthCost = m => main.filter(r => r.brand === a.brand && platOf(r.channel) === a.plat && r.date.startsWith(m)).reduce((s, r) => s + r.cost, 0);
+    const fullMonth = m => { const [y, mm] = m.split('-').map(Number); const got = main.filter(r => r.brand === a.brand && platOf(r.channel) === a.plat && r.date.startsWith(m)); const n = new Set(got.map(r => r.date)).size || 1; return got.reduce((s, r) => s + r.cost, 0) / n * dim(y, mm); };
+    const plan = months.reduce((s, m) => s + Math.round(fullMonth(m) * a.cap / 1e6) * 1e6, 0) * (1 + vat);
+    const spent = months.reduce((s, m) => s + monthCost(m), 0) * (1 + vat);
+    const deposited = months.reduce((s, m) => s + (m === '2026-12' ? .58 : .93) * fullMonth(m) * a.cap, 0) * (1 + vat);
+    const refund = plan * .025;
+    const last7 = main.filter(r => r.brand === a.brand && platOf(r.channel) === a.plat && r.date > addD(END, -7)).reduce((s, r) => s + r.cost, 0) / 7;
+    let need = 0, st = ['Ổn định', 'good'];
+    if (a.pay === 'threshold') { if (a.debt / a.limit >= .8) st = [`Nợ ${Math.round(a.debt / a.limit * 100)}% ngưỡng`, 'bad']; }
+    else { need = Math.max(0, (last7 * 3 - a.bal) * (1 + vat)); if (a.bal <= 0) st = ['Hết số dư', 'bad']; else if (a.bal < last7 * 2) st = ['Cần nạp', 'warn']; }
+    return { ...a, plan, spent, deposited, refund, remaining: plan - deposited - refund, need, st };
+  });
+  const B = rows.reduce((t, r) => { for (const k of ['plan', 'spent', 'deposited', 'refund', 'remaining', 'bal', 'need']) t[k] += r[k] || 0; t.debt += r.debt || 0; return t; }, { plan: 0, spent: 0, deposited: 0, refund: 0, remaining: 0, bal: 0, debt: 0, need: 0 });
+  const totalDays = months.reduce((s, m) => s + dim(+m.slice(0, 4), +m.slice(5)), 0);
+  const lm = months[months.length - 1], endM = `${lm}-${dim(+lm.slice(0, 4), +lm.slice(5))}`;
+  const startLeft = TODAY > months[0] + '-01' ? TODAY : months[0] + '-01', daysLeft = startLeft <= endM ? nDays(startLeft, endM) : 0;
+
+  $('subtitle').textContent = `Digital Ads · TR = triệu · K = nghìn · so với ${dmy(pf)}–${dmy(pt)}`;
+  $('logo').textContent = brand === 'all' ? 'FA' : brand.slice(-1);
+  const perf = (title, icon, color, bg, c, p, s, val, unit) => `<div class="kpi"><div class="kpi-head"><span class="kpi-ico" style="background:${bg};color:${color}">${ico(icon)}</span>${delta(unit === 'điểm' ? (p ? c - p : null) : ch(c, p), unit)}</div><div class="kpi-label">${title}</div><div class="kpi-row">${val}${spark(s, color)}</div><div class="kpi-foot">so với cùng kỳ tháng trước</div></div>`;
+  $('kpis').innerHTML = `<div class="grid4">
+    <div class="kpi"><div class="ring-wrap">${ring(div(B.deposited, B.plan))}<div><div class="kpi-label"><span class="dot" style="background:#2f6bff"></span>Đã nạp</div>${big(B.deposited)}<div class="kpi-foot">trên ngân sách <b>${fmt(B.plan)}</b></div></div></div></div>
+    <div class="kpi"><div class="kpi-label"><span class="dot" style="background:#2f6bff"></span>Ngân sách</div>${big(B.plan)}<div class="kpi-foot">TB ngày <b>${fmt(div(B.plan, totalDays))}</b> · ${months.map(m => m.slice(5) + '/' + m.slice(0, 4)).join(', ')}</div></div>
+    <div class="kpi"><div class="kpi-label"><span class="dot" style="background:#22c3d6"></span>Còn lại</div>${big(B.remaining)}<div class="kpi-foot">TB ngày còn lại <b>${fmt(div(Math.max(B.remaining, 0), daysLeft))}</b> · ${daysLeft} ngày</div></div>
+    <div class="kpi"><div class="kpi-label"><span class="dot" style="background:#f59e0b"></span>Hoàn tiền</div>${big(B.refund)}<div class="kpi-foot"><b>${pct(div(B.refund, B.plan), 1)}</b> ngân sách</div></div>
+  </div><div class="grid4">
+    ${perf('Chi tiêu', 'receipt', '#f97316', '#fff1e6', cur.cost, prev.cost, series.map(x => x[0].cost), big(cur.cost))}
+    ${perf('Doanh thu', 'trend', '#10b981', '#e3f7ef', cur.revenue, prev.revenue, series.map(x => x[0].revenue), big(cur.revenue))}
+    ${perf('ROAS', 'target', '#7c5cff', '#efeaff', div(cur.revenue, cur.cost), div(prev.revenue, prev.cost), series.map(x => div(x[0].revenue, x[0].cost)), `<div class="kpi-val">${dec(div(cur.revenue, cur.cost), 1)}<small>x</small></div>`)}
+    ${perf('Tỷ lệ chuyển đổi', 'percent', '#ec4899', '#fde8f3', div(curT.order, curT.click), div(prevT.order, prevT.click), series.map(x => div(x[1].order, x[1].click)), `<div class="kpi-val">${nf(1).format(div(curT.order, curT.click) * 100)}<small>%</small></div>`, 'điểm')}
+  </div>`;
+
+  // Vị trí hiển thị
+  const inRange = mine.filter(r => r.date >= from && r.date <= to);
+  const chans = ['TikTok Ads', 'Shopee Ads', 'Shopee Global'].filter(c => inRange.some(r => r.channel === c));
+  if (!chans.includes(state.ch)) state.ch = chans[0];
+  const order = { 'TikTok Ads': ['Video', 'Livestream', 'Product Card'], 'Shopee Ads': ['Product', 'Shop', 'CPAS', 'AFF', 'Banner'], 'Shopee Global': ['Product', 'CPAS'] };
+  const chTotal = c => inRange.filter(r => r.channel === c && !r.sub).reduce(add, M());
+  const pl = order[state.ch].map(name => {
+    const m = inRange.filter(r => r.channel === state.ch && r.placement === name && !r.sub).reduce(add, M());
+    const ih = inRange.filter(r => r.channel === state.ch && r.placement === name && r.sub).reduce(add, M());
+    const children = ih.cost ? [['Video AFF', { cost: m.cost - ih.cost, revenue: m.revenue - ih.revenue, impr: m.impr - ih.impr, click: m.click - ih.click, order: m.order - ih.order }], ['Vid Inhouse', ih]] : [];
+    return { name, m, children };
+  }).filter(r => r.m.cost > 0);
+  const tot = pl.reduce((a, r) => add(a, r.m), M()), maxRev = Math.max(...pl.map(r => r.m.revenue), 1);
+  const cells = (m, sub) => `<td class="${sub ? '' : 'strong'}">${fmt(m.cost)}</td><td>${sub ? fmt(m.revenue) : `<span class="barcell">${bar(m.revenue, maxRev)}<span class="strong">${fmt(m.revenue)}</span></span>`}</td><td class="c">${sub ? fx(div(m.revenue, m.cost)) : roasTag(div(m.revenue, m.cost))}</td><td>${m.impr ? fmt(m.impr) : '–'}</td><td>${m.click ? fmt(m.click) : '–'}</td><td class="${sub ? '' : 'strong'}">${fmt(m.order)}</td><td>${m.impr ? pct(div(m.click, m.impr)) : '–'}</td><td>${m.click ? pct(div(m.order, m.click)) : '–'}</td>`;
+
+  // Top SKU (phân bổ theo kênh)
+  const chOf = c => c === 'TikTok' ? 'TikTok Ads' : c === 'Shopee' ? 'Shopee Ads' : 'Shopee Global';
+  const skus = brands.flatMap(b => SKUS[b].map(([name, c, w, q]) => {
+    const t = inRange.filter(r => r.brand === b && r.channel === chOf(c) && !r.sub).reduce(add, M());
+    const peers = SKUS[b].filter(s => s[1] === c).reduce((s, x) => s + x[2], 0);
+    const k = w / peers * .82;
+    return { name, brand: b, channel: c, m: { cost: t.cost * k, revenue: t.revenue * k * q, impr: t.impr * k, click: t.click * k, order: (t.order || t.revenue / 290000) * k * q } };
+  })).filter(s => s.m.cost > 0).sort((a, b) => b.m.revenue - a.m.revenue);
+  const st = skus.reduce((a, s) => add(a, s.m), M()), maxSku = Math.max(...skus.map(s => s.m.revenue), 1);
+  const skuRows = slice('sku', skus, 5); const off = ((state.page.sku || 1) - 1) * 5;
+  const multi = brands.length > 1;
+
+  $('view').innerHTML = `
+  <div class="section"><div class="section-head"><h2><span class="sec-ico">${ico('wallet', 18)}</span>Tiến độ ngân sách</h2><span class="pill">Số dư cập nhật ${dmy(TODAY)} 09:00</span></div>
+  <div class="section-body scroll"><table><thead><tr><th class="l">Kênh</th><th>Ngân sách</th><th class="l">Đã dùng</th><th>Đã nạp</th><th>Còn lại</th><th>Hoàn tiền</th><th>Số dư</th><th>Nợ</th><th>Cần nạp</th><th class="c">Tình trạng</th></tr></thead><tbody>
+  ${rows.map(r => `<tr><td class="l"><div class="ch-name">${chIco(r.ch)}<div>${r.ch}${multi ? `<div class="sub" style="margin:0;font-weight:500">${r.brand}</div>` : ''}</div></div></td><td class="strong">${fmt(r.plan)}</td><td class="l"><span class="barcell" style="justify-content:flex-start">${bar(r.spent, r.plan, 100)}<span style="color:var(--muted);font-size:13px">${fmt(r.spent)} · ${pct(div(r.spent, r.plan), 0)}</span></span></td><td>${fmt(r.deposited)}</td><td class="${r.remaining < 0 ? 'neg' : ''}">${fmt(r.remaining)}</td><td>${fmt(r.refund)}</td><td>${fmt(r.bal)}</td><td class="${r.debt ? 'neg' : ''}">${fmt(r.debt || 0)}</td><td class="strong">${r.need ? fmt(r.need) : '0'}</td><td class="c"><span class="badge b-${r.st[1]}"><span class="dot"></span>${r.st[0]}</span></td></tr>`).join('')}
+  <tr class="total"><td class="l">Total</td><td>${fmt(B.plan)}</td><td class="l"><span class="barcell" style="justify-content:flex-start">${bar(B.spent, B.plan, 100)}<span style="font-size:13px">${fmt(B.spent)} · ${pct(div(B.spent, B.plan), 0)}</span></span></td><td>${fmt(B.deposited)}</td><td>${fmt(B.remaining)}</td><td>${fmt(B.refund)}</td><td>${fmt(B.bal)}</td><td style="color:var(--bad)">${fmt(B.debt)}</td><td>${fmt(B.need)}</td><td class="c">–</td></tr>
+  </tbody></table></div></div>
+
+  <div class="section"><div class="section-head"><h2><span class="sec-ico">${ico('grid', 18)}</span>Vị trí hiển thị</h2>
+    <div class="seg">${chans.map(c => { const t = chTotal(c); return `<button data-ch="${c}" class="${c === state.ch ? 'on' : ''}">${chIco(c)}${c}<span class="seg-sub">${fmt(t.cost)} · ${fx(div(t.revenue, t.cost))}</span></button>`; }).join('')}</div></div>
+  <div class="section-body"><div class="scroll"><table><thead><tr><th class="l">Vị trí</th><th>Chi phí</th><th>Doanh thu</th><th class="c">ROAS</th><th>Impression</th><th>Click</th><th>Order</th><th>CTR</th><th>CR</th></tr></thead><tbody>
+  ${pl.map(r => `<tr><td class="l strong">${r.name}</td>${cells(r.m)}</tr>${r.children.map(([n, m]) => `<tr class="sub"><td class="l">${n}</td>${cells(m, true)}</tr>`).join('')}`).join('')}
+  <tr class="total"><td class="l">Total</td><td>${fmt(tot.cost)}</td><td>${fmt(tot.revenue)}</td><td class="c">${fx(div(tot.revenue, tot.cost))}</td><td>${tot.impr ? fmt(tot.impr) : '–'}</td><td>${tot.click ? fmt(tot.click) : '–'}</td><td>${fmt(tot.order)}</td><td>${tot.impr ? pct(div(tot.click, tot.impr)) : '–'}</td><td>${tot.click ? pct(div(tot.order, tot.click)) : '–'}</td></tr>
+  </tbody></table></div>
+  <div class="legend"><span><i style="background:#15803d"></i>ROAS ≥ 6,8x</span><span><i style="background:#a3acbd"></i>5,5–6,8x</span><span><i style="background:#dc2626"></i>&lt; 5,5x</span></div></div></div>
+
+  <div class="section"><div class="section-head"><h2><span class="sec-ico">${ico('star', 18)}</span>Top SKU</h2><span class="pill">Xếp theo doanh thu · ${skus.length} SKU</span></div>
+  <div class="section-body"><div class="scroll"><table><thead><tr><th class="l">Tên SKU</th><th>Chi phí</th><th>Doanh thu</th><th class="c">ROAS</th><th>Impression</th><th>Click</th><th>Order</th><th>CR</th><th class="c">Kênh</th></tr></thead><tbody>
+  ${skuRows.map((s, j) => { const i = off + j; return `<tr><td class="l"><div class="sku"><span class="rank r${i + 1}">${i + 1}</span><div><div class="strong">${s.name}</div><div class="s">${s.brand}</div></div></div></td><td class="strong">${fmt(s.m.cost)}</td><td><span class="barcell">${bar(s.m.revenue, maxSku)}<span class="strong">${fmt(s.m.revenue)}</span></span></td><td class="c">${roasTag(div(s.m.revenue, s.m.cost))}</td><td>${s.m.impr ? fmt(s.m.impr) : '–'}</td><td>${s.m.click ? fmt(s.m.click) : '–'}</td><td>${fmt(s.m.order)}</td><td>${s.m.click ? pct(div(s.m.order, s.m.click)) : '–'}</td><td class="c"><span class="ch-name" style="justify-content:center">${chIco(s.channel)}${s.channel}</span></td></tr>`; }).join('')}
+  <tr class="total"><td class="l">Total (tất cả SKU)</td><td>${fmt(st.cost)}</td><td>${fmt(st.revenue)}</td><td class="c">${fx(div(st.revenue, st.cost))}</td><td>${fmt(st.impr)}</td><td>${fmt(st.click)}</td><td>${fmt(st.order)}</td><td>${pct(div(st.order, st.click))}</td><td class="c">–</td></tr>
+  </tbody></table></div>${pager('sku', skus.length, 5)}</div></div>`;
+}
+
+// ===================== Digital × Booking =====================
+// Màu lạnh, nhạt: phân theo nhóm creator, không phải theo từng người
+const TONE = { 'KOL>20M': ['#e3e9ff', '#3b4fc4'], 'KOL 2M-20M': ['#e1efff', '#2563c9'], 'KOL 0-2M': ['#e0f2f7', '#1f7a99'], aff: ['#eef2f7', '#55637d'] };
+const avatar = (n, tier) => { const [bg, fg] = TONE[tier] || TONE.aff; const ini = (n.startsWith('KOC') ? 'K' : 'A') + n.slice(-2); return `<span class="avatar" style="background:${bg};color:${fg}">${ini}</span>`; };
+const STATUS = { run: ['Đã chạy', 'b-good'], low: ['Dưới 100K', 'b-warn'], none: ['Chưa chạy', 'b-bad'] };
+const stOf = a => a >= 1e5 ? 'run' : a > 0 ? 'low' : 'none';
+const shortId = id => id.slice(0, 7) + '…' + id.slice(-4);
+let csvRows = [];
+
+function booking() {
+  const brand = $('bbrand').value, month = $('bmonth').value, q = state.q.toLowerCase();
+  const inB = x => (brand === 'all' || x.brand === brand) && (month === 'all' || x.month === +month);
+  const vids = videos.filter(inB).map(v => ({ ...v, st: stOf(v.ads), roi: div(v.rev, v.fee + v.ads) })).sort((a, b) => b.fee - a.fee);
+  const s = { total: vids.length, fee: vids.reduce((a, v) => a + v.fee, 0), run: vids.filter(v => v.st === 'run').length, low: vids.filter(v => v.st === 'low').length, none: vids.filter(v => v.st === 'none').length };
+  s.unused = vids.filter(v => v.st === 'none').reduce((a, v) => a + v.fee, 0);
+  s.ads = vids.reduce((a, v) => a + v.ads, 0); s.rev = vids.reduce((a, v) => a + v.rev, 0); s.roi = div(s.rev, s.fee + s.ads);
+  const runP = div(s.run, s.total), lowP = div(s.low, s.total);
+  $('subtitle').textContent = 'Nguồn: báo cáo KOL · dữ liệu ads TikTok · TR = triệu · K = nghìn';
+  $('logo').innerHTML = ico('list', 22);
+  $('kpis').innerHTML = `<div class="grid4">
+    <div class="kpi"><div class="kpi-head"><span class="kpi-ico" style="background:#e8efff;color:#2f6bff">${ico('video')}</span><span class="badge b-blue">${new Set(vids.map(v => v.name)).size} KOC</span></div><div class="kpi-label">Video đã book</div><div class="kpi-val">${s.total}<small>video</small></div><div class="kpi-foot">Phí booking <b>${fmt(s.fee)}</b></div></div>
+    <div class="kpi"><div class="kpi-head"><span class="kpi-ico" style="background:#e3f7ea;color:#15803d">${ico('check')}</span><span class="badge b-good">${Math.round(runP * 100)}%</span></div><div class="kpi-label">Đã chạy ads</div><div class="kpi-val" style="color:#15803d">${s.run}<small>/ ${s.total}</small></div><div class="progress2"><i style="width:${runP * 100}%;background:#10b981"></i><i style="width:${lowP * 100}%;background:#fbbf24"></i></div><div class="kpi-foot">Chi phí ads lũy kế ≥ 100K</div></div>
+    <div class="kpi"><div class="kpi-head"><span class="kpi-ico" style="background:#fde8e8;color:#dc2626">${ico('alert')}</span>${s.none ? '<span class="badge b-bad">Cần đẩy</span>' : ''}</div><div class="kpi-label">Chưa chạy ads</div><div class="kpi-val" style="color:#dc2626">${s.none}<small>video</small></div><div class="kpi-foot">Phí chưa dùng <b>${fmt(s.unused)}</b></div></div>
+    <div class="kpi"><div class="kpi-head"><span class="kpi-ico" style="background:#fff1e6;color:#f97316">${ico('trend')}</span><span class="badge ${s.roi >= 1 ? 'b-good' : 'b-bad'}">${s.roi >= 1 ? '▲ ≥ 1' : '▼ < 1'}</span></div><div class="kpi-label">ROI video booking</div><div class="kpi-val" style="color:${s.roi >= 1 ? '#15803d' : '#dc2626'}">${dec(s.roi)}</div><div class="kpi-foot">DT ${fmt(s.rev)} ÷ (Phí booking + Chi phí ads)</div></div>
+  </div>`;
+
+  let body = '', count = '', head = '', tools = '';
+  if (state.bt === 'booking') {
+    const rows = vids.filter(v => (state.st === 'all' || v.st === state.st) && (!q || v.name.toLowerCase().includes(q) || v.id.includes(q)));
+    const mx = Math.max(...rows.map(v => v.rev), 1);
+    head = 'Danh sách video booking'; count = rows.length + ' video';
+    tools = `<div class="ctl inline" style="background:#fff"><label for="stf">Trạng thái:</label><select id="stf"><option value="all">Tất cả</option><option value="run">Đã chạy</option><option value="low">Dưới 100K</option><option value="none">Chưa chạy</option></select></div>
+      <div class="chips"><button class="badge b-good" data-st="run">Đã chạy ${s.run}</button><button class="badge b-warn" data-st="low">Dưới 100K ${s.low}</button><button class="badge b-bad" data-st="none">Chưa chạy ${s.none}</button></div>`;
+    body = rows.length ? `<div class="scroll"><table><thead><tr><th class="l">KOC</th><th class="l">Video</th><th class="c">Tháng</th><th>Phí booking</th><th>Chi phí ads</th><th>Doanh thu</th><th class="c">ROI</th><th class="c">Trạng thái ads</th></tr></thead><tbody>
+      ${slice('b', rows, 15).map(v => `<tr><td class="l"><div class="koc">${avatar(v.name, v.type)}<div>${v.name}<div class="meta">${brand === 'all' ? v.brand + ' · ' : ''}${v.type}</div></div></div></td><td class="l"><span class="vid">${shortId(v.id)} ↗</span></td><td class="c"><span class="month-tag">T${v.month}</span></td><td class="strong">${fmt(v.fee)}</td><td class="strong">${fmt(v.ads)}</td><td><span class="barcell">${bar(v.rev, mx, 88)}<span class="strong">${fmt(v.rev)}</span></span></td><td class="c"><span class="roas ${v.roi >= 1 ? 'good' : v.roi > 0 ? 'bad' : ''}">${dec(v.roi)}</span></td><td class="c"><span class="badge ${STATUS[v.st][1]}"><span class="dot"></span>${STATUS[v.st][0]}</span></td></tr>`).join('')}
+      </tbody></table></div>${pager('b', rows.length, 15)}` : '<div class="empty">Không có video phù hợp.</div>';
+    csvRows = [['Brand', 'Tháng', 'KOC', 'Loại KOL', 'ID video', 'Phí booking', 'Chi phí ads', 'Doanh thu', 'ROI', 'Trạng thái'], ...rows.map(v => [v.brand, v.month, v.name, v.type, v.id, v.fee, v.ads, v.rev, v.roi.toFixed(2), STATUS[v.st][0]])];
+  } else {
+    const list = affs.filter(inB);
+    if (state.bt === 'aff') {
+      const rows = list.filter(v => !q || v.account.toLowerCase().includes(q) || v.id.includes(q)).sort((a, b) => b.rev - a.rev);
+      const mx = Math.max(...rows.map(v => v.rev), 1);
+      head = 'Video affiliate chạy ads'; count = rows.length + ' video';
+      body = `<div class="scroll"><table><thead><tr><th class="l">Tài khoản</th><th class="l">Video</th><th class="c">Loại</th><th>Chi phí ads</th><th>Doanh thu</th><th>Order</th><th class="c">ROAS</th></tr></thead><tbody>
+        ${slice('a', rows, 15).map(v => `<tr><td class="l"><div class="koc">${avatar(v.account, v.booked ? 'KOL 2M-20M' : 'aff')}<div>${v.account}${brand === 'all' ? `<div class="meta">${v.brand}</div>` : ''}</div></div></td><td class="l"><span class="vid">${shortId(v.id)} ↗</span></td><td class="c">${v.booked ? '<span class="badge b-blue">Booking</span>' : '<span class="badge b-neutral">Affiliate</span>'}</td><td class="strong">${fmt(v.cost)}</td><td><span class="barcell">${bar(v.rev, mx, 88)}<span class="strong">${fmt(v.rev)}</span></span></td><td>${fmt(v.orders)}</td><td class="c">${roasTag(div(v.rev, v.cost))}</td></tr>`).join('')}
+        </tbody></table></div>${pager('a', rows.length, 15)}`;
+      csvRows = [['Brand', 'Tài khoản', 'ID video', 'Booking', 'Chi phí ads', 'Doanh thu', 'Order', 'ROAS'], ...rows.map(v => [v.brand, v.account, v.id, v.booked ? 'Có' : '', v.cost, v.rev, v.orders, div(v.rev, v.cost).toFixed(2)])];
+    } else {
+      const map = new Map();
+      for (const v of list) { const k = v.brand + '|' + v.account; const c = map.get(k) || { brand: v.brand, account: v.account, n: 0, nb: 0, fee: 0, cost: 0, rev: 0, orders: 0 }; c.n++; if (v.booked) { c.nb++; c.fee += v.fee; } c.cost += v.cost; c.rev += v.rev; c.orders += v.orders; map.set(k, c); }
+      const rows = [...map.values()].filter(k => !q || k.account.toLowerCase().includes(q)).sort((a, b) => b.rev - a.rev);
+      const mx = Math.max(...rows.map(v => v.rev), 1);
+      head = 'Hiệu quả theo KOC'; count = rows.length + ' KOC';
+      body = `<div class="scroll"><table><thead><tr><th class="l">KOC</th><th class="c">Video</th><th>Phí booking</th><th>Chi phí ads</th><th>Doanh thu</th><th>Order</th><th class="c">ROAS</th><th class="c">ROI</th></tr></thead><tbody>
+        ${slice('k', rows, 15).map(k => { const roi = div(k.rev, k.cost + k.fee); return `<tr><td class="l"><div class="koc">${avatar(k.account, k.nb ? 'KOL 2M-20M' : 'aff')}<div>${k.account}<div class="meta">${brand === 'all' ? k.brand + ' · ' : ''}${k.nb ? k.nb + ' video booking' : 'Affiliate'}</div></div></div></td><td class="c">${k.n}</td><td>${k.fee ? fmt(k.fee) : '–'}</td><td class="strong">${fmt(k.cost)}</td><td><span class="barcell">${bar(k.rev, mx, 88)}<span class="strong">${fmt(k.rev)}</span></span></td><td>${fmt(k.orders)}</td><td class="c">${roasTag(div(k.rev, k.cost))}</td><td class="c"><span class="roas ${roi >= 1 ? 'good' : 'bad'}">${dec(roi)}</span></td></tr>`; }).join('')}
+        </tbody></table></div>${pager('k', rows.length, 15)}`;
+      csvRows = [['Brand', 'KOC', 'Số video', 'Video booking', 'Phí booking', 'Chi phí ads', 'Doanh thu', 'Order', 'ROI'], ...rows.map(k => [k.brand, k.account, k.n, k.nb, k.fee, k.cost, k.rev, k.orders, div(k.rev, k.cost + k.fee).toFixed(2)])];
+    }
+  }
+  $('view').innerHTML = `<div class="section"><div class="section-head"><h2><span class="sec-ico">${ico('list', 18)}</span>${head}</h2><span class="pill" style="color:var(--primary);font-weight:600">${count}</span></div>
+    <div class="toolbar"><label class="search">${ico('search', 18)}<input id="q" placeholder="Tìm KOC / video" value="${esc(state.q)}" aria-label="Tìm KOC hoặc video"></label>${tools}</div>
+    <div class="section-body" style="padding-top:10px">${body}</div>
+    <div class="foot-note"><b>ROI</b> = Doanh thu ÷ (Phí booking + Chi phí ads) · <b>Đã chạy</b> = chi phí ads lũy kế từ 100K</div></div>`;
+  const stf = $('stf'); if (stf) stf.value = state.st;
+}
+
+// ===================== Điều hướng & sự kiện =====================
+function render() {
+  const e = state.p === 'ecom';
+  $('controls-ecom').hidden = !e; $('controls-book').hidden = e; $('booktabs').hidden = e;
+  $('title').textContent = e ? 'Performance Dashboard' : 'Booking & Creator';
+  document.querySelectorAll('#pagetabs button').forEach(b => b.classList.toggle('on', b.dataset.p === state.p));
+  document.querySelectorAll('#booktabs button').forEach(b => b.classList.toggle('on', b.dataset.t === state.bt));
+  e ? ecom() : booking();
+}
+const fromHash = () => { const h = location.hash.slice(1); state.p = h === 'booking' ? 'booking' : 'ecom'; };
+addEventListener('hashchange', () => { fromHash(); render(); });
+document.addEventListener('click', ev => {
+  const t = ev.target.closest('button'); if (!t) return;
+  if (t.dataset.p) { location.hash = t.dataset.p === 'booking' ? 'booking' : 'ecom'; }
+  else if (t.dataset.t) { state.bt = t.dataset.t; state.page = {}; render(); }
+  else if (t.dataset.ch) { state.ch = t.dataset.ch; render(); }
+  else if (t.dataset.pg) { state.page[t.dataset.pg] = +t.dataset.to; render(); }
+  else if (t.dataset.st) { state.st = state.st === t.dataset.st ? 'all' : t.dataset.st; state.page.b = 1; render(); }
+  else if (t.id === 'copycsv') {
+    const csv = csvRows.map(r => r.map(v => /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : v).join(',')).join('\n');
+    const toast = m => { const el = $('toast'); el.textContent = m; el.classList.add('show'); setTimeout(() => el.classList.remove('show'), 1800); };
+    navigator.clipboard.writeText(csv).then(() => toast(`Đã sao chép ${csvRows.length - 1} dòng CSV`), () => toast('Trình duyệt không cho sao chép'));
+  }
+});
+document.addEventListener('change', ev => {
+  const id = ev.target.id;
+  if (id === 'q') return;
+  if (id === 'stf') { state.st = ev.target.value; state.page.b = 1; }
+  if (['from', 'to', 'brand'].includes(id)) state.page.sku = 1;
+  if (['bbrand', 'bmonth'].includes(id)) state.page = {};
+  render();
+});
+document.addEventListener('input', ev => {
+  if (ev.target.id !== 'q') return;
+  state.q = ev.target.value; state.page = {}; render();
+  const q = $('q'); q.focus(); q.setSelectionRange(q.value.length, q.value.length);
+});
+fromHash(); render();
+}
+</script>
+</body>
+</html>
